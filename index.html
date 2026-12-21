@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="theme-color" content="#ff8a3d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="えいごであてっこ">
+<title>えいごであてっこ</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<style>
+:root{--bg:#fff8ee;--card:#fff;--ink:#3a2e2a;--sub:#8a7a70;--main:#ff8a3d;--main2:#ffb36b;--ok:#2bb673;--ng:#ef4b4b;--blue:#3d8bff;--line:#f0e2d0;--r:20px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif;-webkit-text-size-adjust:100%}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button{font:inherit;color:inherit;border:none;cursor:pointer}
+.wrap{max-width:520px;margin:0 auto;padding:14px 14px 90px}
+h1{font-size:26px;margin:6px 0 2px;text-align:center}
+h2{font-size:19px;margin:18px 0 8px}
+.subt{text-align:center;color:var(--sub);font-size:13px;margin-bottom:10px}
+.card{background:var(--card);border-radius:var(--r);padding:14px;box-shadow:0 2px 0 var(--line);margin-bottom:12px}
+.btn{display:block;width:100%;padding:16px;border-radius:16px;background:var(--main);color:#fff;font-size:20px;font-weight:800;box-shadow:0 4px 0 #d9691f;margin:8px 0}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #d9691f}
+.btn.sub{background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
+.btn.ok{background:var(--ok);box-shadow:0 4px 0 #1d8a55}
+.btn.ng{background:var(--ng);box-shadow:0 4px 0 #b52f2f}
+.btn.blue{background:var(--blue);box-shadow:0 4px 0 #2a64bd}
+.btn.small{font-size:16px;padding:11px}
+.btn:disabled{opacity:.4}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:9px 12px;border-radius:999px;background:#fff;border:2px solid var(--line);font-size:15px;font-weight:700}
+.chip.on{background:var(--main);color:#fff;border-color:var(--main)}
+.pl{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.pl:last-child{border-bottom:none}
+.av{font-size:30px;width:44px;height:44px;display:grid;place-items:center;background:#fff3e2;border-radius:50%;flex:none}
+.pl .nm{flex:1;font-weight:800;font-size:17px}
+.mini{font-size:13px;color:var(--sub)}
+.x{background:#f6ebe0;border-radius:12px;padding:8px 10px;font-weight:700}
+.tog{display:flex;align-items:center;justify-content:space-between;padding:10px 0;font-weight:700}
+.sw{width:54px;height:32px;border-radius:999px;background:#ddd;position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:var(--ok)}.sw.on::after{left:25px}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.tabs button{flex:1;background:none;padding:8px 0 10px;font-size:12px;font-weight:700;color:var(--sub)}
+.tabs button b{display:block;font-size:24px}
+.tabs button.on{color:var(--main)}
+.score{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}
+.sc{flex:none;background:#fff;border-radius:14px;padding:6px 10px;text-align:center;border:2px solid var(--line);min-width:70px}
+.sc.ex{border-color:var(--main);background:#fff3e2}
+.sc .av{width:auto;height:auto;background:none;font-size:24px}
+.sc .p{font-size:20px;font-weight:900}
+.sc .n{font-size:12px;font-weight:700;max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dots{color:var(--main);letter-spacing:1px}
+.cover{text-align:center;padding:30px 14px}
+.cover .big{font-size:70px}
+.topic{text-align:center}
+.topic .num{display:inline-block;background:var(--main);color:#fff;border-radius:999px;padding:4px 14px;font-weight:900}
+.topic .emo{font-size:96px;line-height:1.1;margin:8px 0}
+.topic .ja{font-size:40px;font-weight:900}
+.topic .gn{color:var(--sub);font-size:13px}
+.ngw{margin:10px auto 0;display:inline-block;background:#ffe6e6;color:var(--ng);border:2px solid var(--ng);border-radius:12px;padding:6px 14px;font-weight:900;font-size:20px}
+.hint{background:#eef5ff;border-radius:14px;padding:10px 12px;margin-top:10px;text-align:left;font-size:17px;line-height:1.5}
+.hint li{margin-left:-14px}
+.six{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+.six button{background:#fff;border:2px solid var(--line);border-radius:12px;padding:6px 2px;font-size:13px;font-weight:700}
+.six button.on{border-color:var(--main);background:#fff3e2}
+.six button span{display:block;font-size:22px}
+.gs{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.gs:last-child{border-bottom:none}
+.gs .nm{flex:1;font-weight:800}
+.gs button{padding:10px 12px;border-radius:12px;font-weight:900;font-size:16px;color:#fff}
+.gs .o{background:var(--ok)}.gs .w{background:var(--ng)}
+.gs button:disabled{opacity:.3}
+.tag{font-size:11px;background:#eee;border-radius:6px;padding:2px 6px;margin-left:4px;color:#666;font-weight:700}
+.modal{position:fixed;inset:0;background:rgba(40,30,20,.5);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{background:var(--bg);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+.sheet h3{margin:0 0 10px;font-size:20px;text-align:center}
+.pick{display:flex;align-items:center;gap:10px;width:100%;background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px;margin:6px 0;font-size:18px;font-weight:800;text-align:left}
+.toast{white-space:nowrap;position:fixed;left:50%;top:20%;transform:translateX(-50%);background:#fff;border-radius:24px;padding:20px 28px;font-size:26px;font-weight:900;box-shadow:0 10px 30px rgba(0,0,0,.2);z-index:30;text-align:center;animation:pop .25s}
+@keyframes pop{from{transform:translateX(-50%) scale(.6);opacity:0}}
+.win .big{font-size:90px;text-align:center}
+.rank{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line);font-weight:800}
+.stk{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.stk div{aspect-ratio:1;display:grid;place-items:center;font-size:28px;background:#fff;border-radius:12px;border:2px solid var(--line)}
+.stk div.lock{font-size:18px;color:#ccc;background:#f8f1e8}
+.wl{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.wl .e{font-size:32px;width:42px;text-align:center}
+.wl .t{flex:1}
+.wl .t b{font-size:17px}
+.wl .t div{font-size:15px;color:var(--blue);font-weight:700}
+.spk{background:#eef5ff;border-radius:12px;padding:8px 12px;font-size:20px}
+.rules p{margin:6px 0;line-height:1.6}
+.rules ol{padding-left:22px;line-height:1.7;margin:6px 0}
+input[type=text]{font:inherit;font-size:18px;padding:12px;border-radius:12px;border:2px solid var(--line);width:100%;background:#fff}
+.emopick{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:10px 0}
+.emopick button{font-size:26px;background:#fff;border-radius:10px;padding:4px 0;border:2px solid transparent}
+.emopick button.on{border-color:var(--main)}
+.stars{font-weight:900;color:#e7a400}
+.center{text-align:center}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav class="tabs" id="tabs">
+  <button data-tab="home"><b>🏠</b>あそぶ</button>
+  <button data-tab="zukan"><b>📖</b>ことばずかん</button>
+  <button data-tab="reward"><b>⭐</b>ごほうび</button>
+  <button data-tab="rules"><b>❓</b>ルール</button>
+</nav>
+<div id="modal"></div>
+<script>
+'use strict';
+/* ===== お題データ： かな|絵文字|NGワード(英語)|ヒント1/ヒント2 ===== */
+const GENRES = [
+ {id:'animal',name:'どうぶつ',icon:'🐾',w:`いぬ|🐶|dog|It says "woof woof."/It is a pet. It likes walks.
+ねこ|🐱|cat|It says "meow."/It is a small pet. It likes fish.
+ぞう|🐘|elephant|It is very big and gray./It has a long nose.
+きりん|🦒|giraffe|It is very tall./It has a long neck.
+らいおん|🦁|lion|It is the king of animals./It is strong. It says "roar."
+うさぎ|🐰|rabbit|It has long ears./It jumps. It likes carrots.
+さる|🐵|monkey|It climbs trees./It likes bananas.
+ぱんだ|🐼|panda|It is black and white./It eats bamboo.
+ぺんぎん|🐧|penguin|It is a bird, but it can't fly./It lives in a cold place. It swims.
+くま|🐻|bear|It is big and brown./It likes honey.
+うし|🐮|cow|It says "moo."/It gives us milk.
+ぶた|🐷|pig|It says "oink oink."/It is pink.
+うま|🐴|horse|People ride it./It runs fast.
+ひつじ|🐑|sheep|It is white and soft./It says "baa."
+にわとり|🐔|chicken|It is a bird on a farm./It gives us eggs.
+かえる|🐸|frog|It is green. It jumps./It says "ribbit."
+へび|🐍|snake|It is long. It has no legs./It says "sss."
+いるか|🐬|dolphin|It lives in the sea. It is smart./It jumps out of the water.
+くじら|🐳|whale|It lives in the sea./It is very, very big.
+さめ|🦈|shark|It lives in the sea./It has many sharp teeth.
+かめ|🐢|turtle|It is very slow./It has a hard shell.
+わに|🐊|crocodile|It is green. It has a big mouth./It lives in the river.
+とら|🐯|tiger|It is orange and black./It is a big cat.
+ねずみ|🐭|mouse|It is very small./It likes cheese.`},
+ {id:'food',name:'たべもの',icon:'🍙',w:`りんご|🍎|apple|It is a red fruit./It is round and sweet.
+ばなな|🍌|banana|It is a yellow fruit./Monkeys like it.
+いちご|🍓|strawberry|It is a small red fruit./It is on a cake.
+ぶどう|🍇|grapes|It is a purple fruit./They are small and round.
+すいか|🍉|watermelon|It is green outside and red inside./We eat it in summer.
+みかん|🍊|orange|It is a small fruit. Its color is like a carrot./We eat it in winter.
+もも|🍑|peach|It is a pink fruit./It is soft and sweet.
+おにぎり|🍙|rice ball|It is rice in a triangle shape./It has nori.
+すし|🍣|sushi|It is rice and fish./It is Japanese food.
+らーめん|🍜|ramen|It is noodles in soup./It is hot.
+ぱん|🍞|bread|We eat it for breakfast./We make toast with it.
+たまご|🥚|egg|A chicken gives it to us./It is white and round.
+ぎゅうにゅう|🥛|milk|It is a white drink./A cow gives it to us.
+けーき|🍰|cake|We eat it on a birthday./It is sweet.
+あいすくりーむ|🍦|ice cream|It is cold and sweet./We eat it in summer.
+ちょこれーと|🍫|chocolate|It is brown and sweet./We give it on Valentine's Day.
+ぴざ|🍕|pizza|It is round. It has cheese./We cut it into pieces.
+はんばーがー|🍔|hamburger|It has meat in bread./It is fast food.
+にんじん|🥕|carrot|It is an orange vegetable./Rabbits like it.
+とまと|🍅|tomato|It is a red vegetable./It is round.
+とうもろこし|🌽|corn|It is a yellow vegetable./We eat it in summer.
+ぷりん|🍮|pudding|It is a yellow sweet./It shakes. It has caramel.
+ぽっぷこーん|🍿|popcorn|We eat it at the movies./It goes "pop pop."
+ごはん|🍚|rice|It is white./Japanese people eat it every day.`},
+ {id:'vehicle',name:'のりもの',icon:'🚗',w:`くるま|🚗|car|It has four wheels./Mom or Dad drives it.
+でんしゃ|🚃|train|It runs on tracks./Many people ride it.
+しんかんせん|🚄|bullet train|It is a very fast train./It runs in Japan.
+ばす|🚌|bus|It is big. Many people ride it./We wait for it at a stop.
+ひこうき|✈️|airplane|It flies in the sky./We go to other countries on it.
+ふね|🚢|ship|It goes on the sea./It is very big.
+じてんしゃ|🚲|bicycle|It has two wheels./We ride it with our legs.
+しょうぼうしゃ|🚒|fire truck|It is red./It helps when there is a fire.
+きゅうきゅうしゃ|🚑|ambulance|It is white./It takes sick people to the hospital.
+ぱとかー|🚓|police car|It is black and white./Police officers ride it.
+へりこぷたー|🚁|helicopter|It flies in the sky./It goes round and round on top.
+たくしー|🚕|taxi|It is a car with a driver./We pay money to ride it.
+ろけっと|🚀|rocket|It goes to space./It is very fast.
+とらっく|🚚|truck|It is a big car./It carries many things.
+ばいく|🏍️|motorcycle|It has two wheels and an engine./It is fast.
+よっと|⛵|sailboat|It is a boat./The wind moves it.
+とらくたー|🚜|tractor|It works on a farm./It is slow and strong.
+すけーとぼーど|🛹|skateboard|It is a board with four wheels./We stand on it.
+ろーぷうぇい|🚡|ropeway|It goes up the mountain./It hangs in the air.
+ちかてつ|🚇|subway|It is a train under the ground./It runs in the city.`},
+ {id:'body',name:'からだ',icon:'🖐️',w:`め|👀|eye|We see with it./We have two.
+みみ|👂|ear|We hear with it./We have two.
+はな|👃|nose|We smell with it./It is in the middle of your face.
+くち|👄|mouth|We eat with it./We talk with it.
+て|✋|hand|It has five fingers./We clap with it.
+あし|🦶|foot|We walk with it./We put socks on it.
+は|🦷|tooth|It is white. It is in your mouth./We brush it.
+かみのけ|💇|hair|It is on your head./We cut it.
+かお|😊|face|It has eyes, a nose and a mouth./We wash it in the morning.
+あたま|👤|head|It is on top of your body./We put a hat on it.
+ゆび|☝️|finger|We have ten./It is on your hand.
+した|👅|tongue|It is in your mouth. It is red./We taste with it.
+ほね|🦴|bone|It is hard and white./Dogs like it.
+しんぞう|🫀|heart|It goes "thump thump."/It is in your chest.
+ひげ|🧔|beard|It is hair on a man's face./Santa has a long white one.
+つめ|💅|nail|It is at the end of your finger./We cut it.`},
+ {id:'home',name:'いえのもの',icon:'🏠',w:`いす|🪑|chair|We sit on it./It has four legs.
+べっど|🛏️|bed|We sleep on it./It is soft.
+てれび|📺|TV|We watch it./We can see cartoons on it.
+れいぞうこ|🧊|refrigerator|It keeps food cold./It is in the kitchen.
+とけい|⏰|clock|It tells the time./It says "tick tock."
+かさ|☂️|umbrella|We use it on a rainy day./We open it.
+はぶらし|🪥|toothbrush|We brush our teeth with it./We use it every night.
+かぎ|🔑|key|We open the door with it./It is small.
+でんわ|📞|telephone|We talk to people far away with it./It rings.
+かがみ|🪞|mirror|We see our face in it./It is in the bathroom.
+おふろ|🛁|bath|We wash our body in it./The water is hot.
+といれ|🚽|toilet|It is in the restroom./We flush it.
+せっけん|🧼|soap|We wash our hands with it./It makes bubbles.
+はさみ|✂️|scissors|We cut paper with it./It goes "snip snip."
+ぬいぐるみ|🧸|teddy bear|It is a soft toy./We hug it in bed.
+まくら|🛌|pillow|We put our head on it in bed./It is soft.
+でんき|💡|light|It makes the room bright./We turn it on at night.
+まど|🪟|window|We can see outside through it./It is made of glass.
+どあ|🚪|door|We open it to go in./It has a key.
+ごみばこ|🗑️|trash can|We put trash in it./It is in every room.`},
+ {id:'school',name:'がっこう・おんがく',icon:'✏️',w:`えんぴつ|✏️|pencil|We write with it./We sharpen it.
+ほん|📕|book|We read it./It has many pages.
+のーと|📓|notebook|We write in it at school./It has many lines.
+らんどせる|🎒|school bag|Japanese children carry it to school./It is on your back.
+じょうぎ|📏|ruler|We draw straight lines with it./It is long.
+くれよん|🖍️|crayon|We draw pictures with it./It has many colors.
+せんせい|🧑‍🏫|teacher|This person teaches at school./This person stands in front of the class.
+ちきゅうぎ|🌍|globe|It is a round map./It shows the world.
+がびょう|📌|pushpin|We put paper on the wall with it./It is small and sharp.
+くりっぷ|📎|paper clip|It holds paper together./It is small and made of metal.
+ぺん|🖊️|pen|We write with it./It has ink.
+ぷーる|💦|pool|We swim in it in summer./It has a lot of water.
+きゅうしょく|🍱|school lunch|We eat it at school./We eat it in the classroom.
+ぴあの|🎹|piano|It has white and black keys./We play music with it.
+たいこ|🥁|drum|We hit it./It goes "boom boom."
+ちず|🗺️|map|It shows where places are./We use it when we are lost.
+かれんだー|📅|calendar|It shows the days and months./It is on the wall.
+ぎたー|🎸|guitar|We play music with it./It has strings.
+ばいおりん|🎻|violin|It has strings./We play it with a bow.
+まいく|🎤|microphone|We sing into it./It makes our voice big.`},
+ {id:'clothes',name:'ふく・みにつけるもの',icon:'👕',w:`ぼうし|🧢|hat|We wear it on our head./It keeps the sun away.
+くつ|👟|shoes|We wear them on our feet./We take them off at the door.
+くつした|🧦|socks|We wear them before shoes./We have two.
+てぶくろ|🧤|gloves|We wear them on our hands in winter./They keep our hands warm.
+めがね|👓|glasses|We wear them to see well./They are on our face.
+てぃーしゃつ|👕|T-shirt|We wear it in summer./It has short sleeves.
+ずぼん|👖|pants|We wear them on our legs./They have two legs.
+わんぴーす|👗|dress|Girls wear it./It is one piece.
+ながぐつ|🥾|boots|We wear them on rainy days./They are tall shoes.
+まふらー|🧣|scarf|We wear it around our neck./It is warm.
+きもの|👘|kimono|It is Japanese clothes./We wear it on special days.
+みずぎ|🩱|swimsuit|We wear it in the pool./We wear it at the beach.
+ゆびわ|💍|ring|We wear it on a finger./It shines.
+かんむり|👑|crown|A king or a queen wears it./It is gold.
+ねくたい|👔|tie|Dad wears it to work./It goes around the neck.
+こーと|🧥|coat|We wear it in winter./It is long and warm.
+かばん|👜|bag|We carry things in it./It has a handle.
+さんだる|🩴|sandals|We wear them in summer./Our toes are outside.
+りぼん|🎀|ribbon|Girls put it in their hair./We put it on a present.`},
+ {id:'nature',name:'しぜん・てんき',icon:'☀️',w:`たいよう|☀️|sun|It is in the sky in the day./It is hot and bright.
+つき|🌙|moon|We see it at night./It is round or thin.
+ほし|⭐|star|It shines at night./It is small and bright.
+あめ|☔|rain|Water falls from the sky./We use an umbrella.
+ゆき|❄️|snow|It is white and cold./It falls in winter.
+くも|☁️|cloud|It is white and fluffy./It is in the sky.
+かみなり|⚡|thunder|It goes "boom!"/It comes in a storm.
+にじ|🌈|rainbow|It has seven colors./We see it after rain.
+うみ|🌊|sea|It is big and blue. The water is salty./Fish live in it.
+やま|⛰️|mountain|It is very high./We climb it.
+かわ|🏞️|river|Water runs in it./It goes to the sea.
+さくら|🌸|cherry blossom|It is a pink flower./We see it in spring.
+き|🌳|tree|It is tall and green./Birds live in it.
+ひまわり|🌻|sunflower|It is a big yellow flower./It looks at the sun.
+かぜ|🌬️|wind|We can't see it, but we can feel it./It blows.
+ひ|🔥|fire|It is hot and red./Don't touch it!
+いし|🪨|stone|It is hard./It is on the ground.
+はっぱ|🍃|leaf|It is green on a tree./It turns red in fall.
+きのこ|🍄|mushroom|It grows in the forest./It looks like a small umbrella.
+ちきゅう|🌏|earth|We live on it./It is blue and green.
+かざん|🌋|volcano|It is a mountain with fire./Hot red rock comes out.`},
+ {id:'people',name:'ひと・しごと',icon:'🧑‍🚒',w:`おいしゃさん|🧑‍⚕️|doctor|This person works at a hospital./This person helps sick people.
+けいさつかん|👮|police officer|This person catches bad people./This person rides a police car.
+しょうぼうし|🧑‍🚒|firefighter|This person puts out fires./This person rides a fire truck.
+こっくさん|🧑‍🍳|cook|This person makes food./This person works in a restaurant.
+うちゅうひこうし|🧑‍🚀|astronaut|This person goes to space./This person rides a rocket.
+ぱいろっと|🧑‍✈️|pilot|This person flies an airplane./This person wears a hat.
+のうか|🧑‍🌾|farmer|This person grows vegetables./This person works on a farm.
+はいしゃさん|🪥|dentist|This person checks your teeth./You open your mouth wide.
+かしゅ|🧑‍🎤|singer|This person sings songs./This person is on TV.
+あかちゃん|👶|baby|It is very small. It cries./It drinks milk.
+おじいちゃん|👴|grandfather|He is your mom's or dad's father./He is old.
+おばあちゃん|👵|grandmother|She is your mom's or dad's mother./She is old.
+さんたくろーす|🎅|Santa Claus|He comes on Christmas./He gives presents.
+にんじゃ|🥷|ninja|This person lived in old Japan./This person wears black and hides.
+おうさま|🤴|king|He lives in a castle./He wears a crown.
+おひめさま|👸|princess|She lives in a castle./She wears a pretty dress.
+まほうつかい|🧙|wizard|This person does magic./This person has a magic stick.
+ゆうびんやさん|📮|mail carrier|This person brings letters./This person comes to your house.
+ろぼっと|🤖|robot|It is a machine. It can move and talk./It is made of metal.
+おばけ|👻|ghost|It is scary. It says "boo!"/It comes out at night.`},
+ {id:'play',name:'あそび・すぽーつ',icon:'⚽',w:`さっかー|⚽|soccer|We kick a ball./We can't use our hands.
+やきゅう|⚾|baseball|We hit a ball with a bat./One team has nine players.
+ばすけっとぼーる|🏀|basketball|We put the ball in a basket./We bounce the ball.
+すいえい|🏊|swimming|We move in the water./We do it in a pool.
+てにす|🎾|tennis|We hit a ball with a racket./The ball is yellow.
+すきー|⛷️|skiing|We go down a snowy mountain./We wear long boards on our feet.
+かくれんぼ|🙈|hide-and-seek|One person counts. Others hide./"Ready or not, here I come!"
+おにごっこ|🏃|tag|One person chases. Others run./"You're it!"
+なわとび|🪢|jump rope|We jump over a rope./We count our jumps.
+たこあげ|🪁|kite|It flies in the wind./We hold a long string.
+ふうせん|🎈|balloon|It is full of air./It goes "pop!"
+つみき|🧱|blocks|We build towers with them./They are toys made of wood.
+ぱずる|🧩|puzzle|We put the pieces together./It has many pieces.
+しゃぼんだま|🫧|bubbles|They are round and float./They pop.
+ゆうえんち|🎡|amusement park|It has a Ferris wheel./It has many rides.
+じぇっとこーすたー|🎢|roller coaster|It goes up and down very fast./People scream on it.
+おえかき|🎨|drawing|We use crayons and paper./We make pictures.
+とらんぷ|🃏|cards|We play games with them./They have hearts and spades.
+さいころ|🎲|dice|It has six sides./We roll it in games.
+すべりだい|🛝|slide|We go down it in the park./We climb up and go down.
+だんす|💃|dance|We move to music./We move our body.`},
+ {id:'event',name:'ぎょうじ・きせつ',icon:'🎄',w:`たんじょうび|🎂|birthday|We eat cake and get presents./We sing a song.
+くりすます|🎄|Christmas|Santa comes./It is in December.
+おしょうがつ|🎍|New Year|It is January first./We eat mochi.
+はろうぃん|🎃|Halloween|We say "Trick or treat!"/We wear costumes.
+はなび|🎆|fireworks|We see them on summer nights./They go "boom" in the sky.
+ゆきだるま|⛄|snowman|We make it with snow./It has a carrot nose.
+ぷれぜんと|🎁|present|We get it on our birthday./It has a ribbon.
+おまつり|🏮|festival|There is dancing and food./We wear yukata.
+ひなまつり|🎎|Doll Festival|It is March third./It is a day for girls.
+こどものひ|🎏|Children's Day|It is May fifth./We see carp flags.
+せつぶん|👹|bean throwing|We throw beans./We say "Oni out!"
+おつきみ|🎑|moon viewing|We look at the moon in fall./We eat dango.
+たなばた|🎋|Star Festival|We write wishes on paper./It is July seventh.
+うんどうかい|🏅|sports day|We run races at school./Families come and cheer.
+ばれんたいん|💝|Valentine's Day|We give chocolate./It is February fourteenth.
+きゃんぷ|🏕️|camping|We sleep in a tent./We make a fire outside.
+はる|🌷|spring|Flowers bloom./School starts in Japan.
+なつ|🏖️|summer|It is very hot./We go to the beach.
+あき|🍂|fall|Leaves turn red and yellow./We eat sweet potatoes.
+ふゆ|🌨️|winter|It is very cold./It snows.`},
+ {id:'color',name:'いろ・かたち・きもち',icon:'🔺',w:`あか|🔴|red|Apples are this color./Fire trucks are this color.
+あお|🔵|blue|The sky is this color./The sea is this color.
+きいろ|🟡|yellow|Bananas are this color./Lemons are this color.
+みどり|🟢|green|Leaves are this color./Frogs are this color.
+しろ|⚪|white|Snow is this color./Milk is this color.
+くろ|⚫|black|The night sky is this color./Crows are this color.
+ぴんく|💗|pink|Cherry blossoms are this color./Pigs are this color.
+むらさき|🟣|purple|Grapes are this color./Eggplants are this color.
+ちゃいろ|🟤|brown|Chocolate is this color./Bears are this color.
+まる|⭕|circle|It is round./A ball looks like it.
+さんかく|🔺|triangle|It has three sides./Onigiri looks like it.
+しかく|🟧|square|It has four sides./A window looks like it.
+はーと|❤️|heart|It is a shape of love./We draw it on a card.
+あつい|🥵|hot|Summer is this./Fire is this.
+さむい|🥶|cold|Winter is this./Ice is this.
+おいしい|😋|delicious|We say it when food is good./"Yummy!"
+ねむい|😴|sleepy|We feel it at night./We yawn.
+うれしい|😄|happy|We feel it on our birthday./We smile.
+かなしい|😢|sad|We feel it when we cry./It is the opposite of happy.
+おこる|😠|angry|"Grr!"/Your face gets red.`}
+];
+GENRES.forEach(g=>{g.words=g.w.trim().split('\n').map(l=>{const [ja,emo,ng,h]=l.split('|');return {ja,emo,ng,hints:(h||'').split('/'),g:g.id}})});
+const GMAP=Object.fromEntries(GENRES.map(g=>[g.id,g]));
+
+/* ===== ほぞん ===== */
+const KEY='eigoatekko_v1';
+const AVATARS=['🐶','🐱','🐰','🐻','🐼','🦊','🐸','🐵','🦁','🐯','🐨','🐧','🦄','🐙','🦖','🐳'];
+const STICKERS=['🍓','🌈','🦄','🚀','🎀','🍩','🐳','🦕','🌻','🍉','🧁','🐝','🦋','🎠','🍭','🐞','🌟','🦩','🐿️','🍒','🎈','🪐','🐠','🍪','🦔','🌵','🍄','🦜','🧸','🐢','🍦','🏰','🦒','🎪','🐬','🌙'];
+const STICKER_COST=5, WIN_BONUS=3;
+const RANKS=[[0,'たまご','🥚'],[10,'ひよこ','🐣'],[30,'ことり','🐤'],[60,'うさぎ','🐰'],[100,'きつね','🦊'],[160,'ふくろう','🦉'],[250,'ライオン','🦁'],[400,'ドラゴン','🐉']];
+const uid=()=>Math.random().toString(36).slice(2,9);
+function defaultData(){return {players:[{id:uid(),name:'パパ',icon:'🐻',stars:0,total:0,stickers:[],wins:0},{id:uid(),name:'むすめ',icon:'🐰',stars:0,total:0,stickers:[],wins:0}],
+ settings:{genres:GENRES.map(g=>g.id),target:5,hint:true,sound:true},seat:null,game:null}}
+let D;
+try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){D=null}
+if(!D||typeof D!=='object'||!Array.isArray(D.players)) D=defaultData();
+D.players=D.players.filter(p=>p&&typeof p.id==='string'&&/^\w+$/.test(p.id)).map(p=>({id:p.id,name:String(p.name||'').slice(0,10)||'なまえ',icon:AVATARS.includes(p.icon)?p.icon:AVATARS[0],
+ stars:Math.max(0,Math.floor(+p.stars||0)),total:Math.max(0,Math.floor(+p.total||0)),wins:Math.max(0,Math.floor(+p.wins||0)),stickers:Array.isArray(p.stickers)?[...new Set(p.stickers.filter(x=>STICKERS.includes(x)))]:[]}));
+if(D.players.length<2) D=defaultData();
+D.settings=Object.assign(defaultData().settings,D.settings||{});
+D.settings.genres=(D.settings.genres||[]).filter(id=>GMAP[id]);
+if(!D.settings.genres.length) D.settings.genres=GENRES.map(g=>g.id);
+if(!Array.isArray(D.seat)) D.seat=D.players.map(p=>p.id);
+D.seat=D.seat.filter(id=>D.players.some(p=>p.id===id));
+(function(){const g=D.game;if(!g)return;try{
+ const ok=['cover','play','end'].includes(g.phase)&&Array.isArray(g.players)&&g.players.length>=2&&g.players.every(id=>D.players.some(p=>p.id===id))
+  &&g.score&&g.earned&&Array.isArray(g.used)&&Array.isArray(g.card)&&g.card.length&&g.card.every(c=>c&&GMAP[c.g]&&GMAP[c.g].words.some(w=>w.ja===c.ja))
+  &&g.num>=1&&g.num<=g.card.length&&(g.phase!=='end'||g.players.includes(g.winner));
+ if(!ok)D.game=null;else{g.tries=g.tries||{};g.players.forEach(id=>{g.score[id]=+g.score[id]||0;g.earned[id]=+g.earned[id]||0})}}catch(e){D.game=null}})();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
+const P=id=>D.players.find(p=>p.id===id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rankOf=t=>{let r=RANKS[0];for(const x of RANKS) if(t>=x[0]) r=x;return r};
+
+/* ===== おと・こえ ===== */
+let AC=null;
+function beep(type){if(!D.settings.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const notes=type==='ok'?[523,659,784,1047]:type==='win'?[523,659,784,1047,784,1047]:[300,220];
+ notes.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,AC.currentTime+i*.11);g.gain.exponentialRampToValueAtTime(.25,AC.currentTime+i*.11+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+i*.11+.2);o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+i*.11);o.stop(AC.currentTime+i*.11+.22)})}catch(e){}}
+function speak(t){try{if(!('speechSynthesis' in window))return toast('この端末では読み上げできません');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.85;
+ const v=speechSynthesis.getVoices().find(v=>/^en(-|_)US/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function toast(msg,ms=1300){const t=document.createElement('div');t.className='toast';t.innerHTML=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),ms)}
+
+/* ===== がめん ===== */
+let tab='home', zukanG=GENRES[0].id, rewardP=null;
+const app=document.getElementById('app'), modal=document.getElementById('modal');
+function setTab(t){tab=t;render();window.scrollTo(0,0)}
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.tab)});
+function render(){
+ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+ const inGame=tab==='home'&&D.game;
+ document.getElementById('tabs').classList.toggle('hide',!!inGame&&D.game.phase!=='end');
+ if(tab==='home') app.innerHTML=D.game?gameView():homeView();
+ else if(tab==='zukan') app.innerHTML=zukanView();
+ else if(tab==='reward') app.innerHTML=rewardView();
+ else app.innerHTML=rulesView();
+}
+
+/* --- ホーム --- */
+function homeView(){
+ const seat=D.seat.map(P);
+ const others=D.players.filter(p=>!D.seat.includes(p.id));
+ const s=D.settings;
+ return `<div class="wrap">
+ <h1>えいごであてっこ</h1><div class="subt">にほんごのおだいを えいごだけで せつめいしよう！</div>
+ <div class="card"><h2 style="margin-top:0">あそぶひと <span class="mini">（${seat.length}にん・2〜8にん）</span></h2>
+  ${seat.map((p,i)=>`<div class="pl"><div class="av">${p.icon}</div><div class="nm">${esc(p.name)}<div class="mini"><span class="stars">⭐${p.stars}</span> ・ ${rankOf(p.total)[2]}${rankOf(p.total)[1]}</div></div>
+   <button class="x" data-act="up" data-i="${i}" ${i===0?'disabled':''}>↑</button>
+   <button class="x" data-act="edit" data-id="${p.id}">✏️</button>
+   <button class="x" data-act="out" data-id="${p.id}">やすむ</button></div>`).join('')}
+  ${others.length?`<div class="mini" style="margin-top:10px">おやすみちゅう（タップでさんか）</div><div class="chips" style="margin-top:6px">${others.map(p=>`<button class="chip" data-act="in" data-id="${p.id}">${p.icon} ${esc(p.name)}</button>`).join('')}</div>`:''}
+  <button class="btn sub small" data-act="add">＋ あたらしいひと</button>
+  <div class="mini">いちばんうえのひとから じゅんばんに せつめいします</div>
+ </div>
+ <div class="card"><h2 style="margin-top:0">おだいの ジャンル</h2>
+  <div class="chips">${GENRES.map(g=>`<button class="chip ${s.genres.includes(g.id)?'on':''}" data-act="genre" data-id="${g.id}">${g.icon} ${g.name}</button>`).join('')}</div>
+  <div class="row" style="margin-top:10px"><button class="btn sub small" data-act="gall">ぜんぶ</button><button class="btn sub small" data-act="gnone">ぜんぶはずす</button></div>
+  <div class="mini">えらんだジャンルの ことば：${s.genres.reduce((a,id)=>a+GMAP[id].words.length,0)}こ</div>
+ </div>
+ <div class="card"><h2 style="margin-top:0">せってい</h2>
+  <div class="mini">なんてん とったら かち？</div>
+  <div class="chips" style="margin:6px 0 4px">${[3,5,7,10].map(n=>`<button class="chip ${s.target===n?'on':''}" data-act="target" data-n="${n}">${n}てん${n===5?'（ほんもの）':''}</button>`).join('')}</div>
+  <div class="tog">えいごヒントを みせる（せつめいするひと よう）<div class="sw ${s.hint?'on':''}" data-act="hint"></div></div>
+  <div class="tog">おと<div class="sw ${s.sound?'on':''}" data-act="sound"></div></div>
+ </div>
+ <button class="btn" data-act="start" ${seat.length<2||!s.genres.length?'disabled':''}>▶ はじめる</button>
+ ${seat.length<2?'<div class="mini center">2にん いじょうで あそべます</div>':''}
+ </div>`}
+
+/* --- ゲーム --- */
+function pool(){const ws=[];D.settings.genres.forEach(id=>ws.push(...GMAP[id].words));return ws}
+function drawCard(){
+ const g=D.game, all=pool();
+ let avail=all.filter(w=>!g.used.includes(w.ja+w.g));
+ if(avail.length<6){const prev=(g.card||[]).map(c=>c.ja+c.g);g.used=[];avail=all.filter(w=>!prev.includes(w.ja+w.g));if(avail.length<6)avail=all.slice()}
+ const pick=[];while(pick.length<6&&avail.length){pick.push(avail.splice(Math.floor(Math.random()*avail.length),1)[0])}
+ pick.forEach(w=>g.used.push(w.ja+w.g));
+ g.card=pick.map(w=>({ja:w.ja,g:w.g}));
+ g.num=g.nextNum||(1+Math.floor(Math.random()*6)); // 山札の一番上の数字
+ g.nextNum=1+Math.floor(Math.random()*6);
+ if(g.num>g.card.length) g.num=1;
+ g.tries={};g.rest=null;g.phase='cover';g.showHint=false;
+}
+function startGame(){
+ if(D.seat.length<2)return;
+ D.game={players:D.seat.slice(),score:Object.fromEntries(D.seat.map(id=>[id,0])),turn:0,used:[],log:[],phase:'cover',target:D.settings.target,winner:null,earned:Object.fromEntries(D.seat.map(id=>[id,0]))};
+ drawCard();save();render();
+}
+const curWord=()=>{const g=D.game,c=g.card[g.num-1];return GMAP[c.g].words.find(w=>w.ja===c.ja)};
+const explainer=()=>D.game.players[D.game.turn%D.game.players.length];
+function scoreBar(){const g=D.game,ex=explainer();return `<div class="score">${g.players.map(id=>{const p=P(id);return `<div class="sc ${id===ex?'ex':''}"><div class="av">${p.icon}</div><div class="n">${esc(p.name)}</div><div class="p">${g.score[id]}<span class="mini">/${g.target}</span></div></div>`}).join('')}</div>`}
+function gameView(){
+ const g=D.game;
+ if(g.phase==='end') return endView();
+ const ex=P(explainer());
+ if(g.phase==='cover') return `<div class="wrap">${scoreBar()}
+  <div class="card cover"><div class="big">${ex.icon}</div><h2>${esc(ex.name)}の ばん</h2>
+  <p>せつめいする ${esc(ex.name)}だけ がめんを みてね👀<br>ほかのひとは みちゃダメ！</p>
+  <div class="mini">おだいばんごう：<b style="font-size:20px">${g.num}</b> ばん</div>
+  <button class="btn" data-act="reveal">おだいを みる</button></div>
+  <button class="btn sub small" data-act="quit">ゲームを やめる</button></div>`;
+ const w=curWord(), gr=GMAP[w.g], multi=g.players.length>=3;
+ const guessers=g.players.filter(id=>id!==explainer());
+ const canAny=guessers.some(id=>(g.tries[id]||0)<2&&g.rest!==id);
+ return `<div class="wrap">${scoreBar()}
+ <div class="card topic"><span class="num">${g.num}ばん</span><div class="gn">${gr.icon} ${gr.name}</div>
+  <div class="emo">${w.emo}</div><div class="ja">${esc(w.ja)}</div>
+  <div class="ngw">🚫 NG：${esc(w.ng)}</div>
+  ${D.settings.hint?(g.showHint?`<div class="hint">💡 こう いってみよう<ul>${w.hints.map(h=>`<li>${esc(h)}</li>`).join('')}</ul><button class="spk" data-act="sayhint">🔊 よみあげる</button> <span class="mini">まねして いってみよう</span></div>`:`<button class="btn blue small" data-act="showhint" style="margin-top:12px">💡 ヒントを みる</button>`):''}
+  <div class="mini" style="margin-top:12px">むずかしいときは ほかの ばんごうに かえてOK</div>
+  <div class="six">${g.card.map((c,i)=>{const ww=GMAP[c.g].words.find(x=>x.ja===c.ja);return `<button class="${i+1===g.num?'on':''}" data-act="num" data-n="${i+1}"><span>${ww.emo}</span>${i+1}. ${esc(ww.ja)}</button>`}).join('')}</div>
+ </div>
+ <div class="card"><h2 style="margin-top:0">こたえた ひと</h2>
+  <div class="mini">こたえは にほんごで OK。ひとり ${'2かい'}まで${multi?'。まちがえたら ほかのひとが こたえるまで おやすみ':''}</div>
+  ${guessers.map(id=>{const p=P(id),t=g.tries[id]||0,rest=g.rest===id,dis=t>=2||rest;return `<div class="gs"><div class="av">${p.icon}</div><div class="nm">${esc(p.name)}<div class="mini"><span class="dots">${'●'.repeat(2-t)}${'○'.repeat(t)}</span>${rest?'<span class="tag">おやすみ</span>':''}${t>=2?'<span class="tag">おわり</span>':''}</div></div>
+   <button class="o" data-act="right" data-id="${id}" ${dis?'disabled':''}>⭕ せいかい</button><button class="w" data-act="wrong" data-id="${id}" ${dis?'disabled':''}>❌</button></div>`}).join('')}
+  ${!canAny?'<div class="mini" style="color:var(--ng);margin-top:6px">もう こたえられる ひとが いません</div>':''}
+ </div>
+ <button class="btn sub small" data-act="nobody">😵 だれも あてられない（つぎのカード）</button>
+ <div class="row"><button class="btn ng small" data-act="ngword">🚫 NGワード いった</button><button class="btn ng small" data-act="japanese">🗾 にほんご いった</button></div>
+ <button class="btn sub small" data-act="quit">ゲームを やめる</button>
+ </div>`}
+function nextTurn(){const g=D.game;g.turn++;drawCard();save();render();window.scrollTo(0,0)}
+function addPoint(id,why){const g=D.game;g.score[id]++;g.earned[id]++;g.log.push({id,why})}
+function checkWin(prefer){const g=D.game;const reached=g.players.filter(id=>g.score[id]>=g.target);
+ if(!reached.length)return false;
+ g.winner=reached.includes(prefer)?prefer:reached[0]; // 同時なら正解したひとが かち
+ finishGame();return true}
+function finishGame(){const g=D.game;g.phase='end';
+ g.players.forEach(id=>{const p=P(id);let e=g.earned[id];if(id===g.winner){e+=WIN_BONUS;p.wins=(p.wins||0)+1}p.stars+=e;p.total+=e;g.earned[id]=e});
+ save();beep('win');render();window.scrollTo(0,0)}
+function endView(){const g=D.game,w=P(g.winner);const order=g.players.slice().sort((a,b)=>g.score[b]-g.score[a]);
+ return `<div class="wrap win"><div class="card center"><div class="big">🏆</div><h2>${w.icon} ${esc(w.name)}の かち！</h2></div>
+ <div class="card"><h2 style="margin-top:0">けっか と もらった ほし</h2>${order.map(id=>{const p=P(id);return `<div class="rank"><span>${p.icon} ${esc(p.name)}</span><span>${g.score[id]}てん　<span class="stars">+⭐${g.earned[id]}</span></span></div>`}).join('')}
+ <div class="mini" style="margin-top:8px">1てん＝⭐1。かったひとは ボーナス ⭐${WIN_BONUS}</div></div>
+ <button class="btn" data-act="again">もういちど あそぶ</button>
+ <button class="btn sub" data-act="toreward">⭐ ごほうびを みる</button>
+ <button class="btn sub small" data-act="endhome">おわる</button></div>`}
+
+/* --- ずかん --- */
+function zukanView(){const g=GMAP[zukanG];
+ return `<div class="wrap"><h1>ことばずかん</h1><div class="subt">🔊をおすと えいごを よみあげるよ</div>
+ <div class="chips" style="margin-bottom:12px">${GENRES.map(x=>`<button class="chip ${x.id===zukanG?'on':''}" data-act="zg" data-id="${x.id}">${x.icon} ${x.name}</button>`).join('')}</div>
+ <div class="card">${g.words.map((w,i)=>`<div class="wl"><div class="e">${w.emo}</div><div class="t"><b>${esc(w.ja)}</b><div>${esc(w.ng)}</div></div><button class="spk" data-act="say" data-i="${i}" aria-label="よみあげ">🔊</button><button class="spk" data-act="sayh" data-i="${i}" aria-label="ヒントをよみあげ">💡</button></div>`).join('')}</div></div>`}
+
+/* --- ごほうび --- */
+function rewardView(){
+ if(!rewardP||!P(rewardP)) rewardP=(D.seat[0]||D.players[0].id);
+ const p=P(rewardP), r=rankOf(p.total), nx=RANKS.find(x=>x[0]>p.total);
+ const own=new Set(p.stickers||[]);
+ return `<div class="wrap"><h1>ごほうび</h1>
+ <div class="chips" style="margin-bottom:12px;justify-content:center">${D.players.map(x=>`<button class="chip ${x.id===rewardP?'on':''}" data-act="rp" data-id="${x.id}">${x.icon} ${esc(x.name)}</button>`).join('')}</div>
+ <div class="card center"><div style="font-size:64px">${r[2]}</div><h2 style="margin:4px 0">${esc(p.name)}は「${r[1]}」ランク</h2>
+  <div class="stars" style="font-size:28px">⭐ ${p.stars}</div><div class="mini">これまでに あつめた ほし：${p.total} ・ かったかず：${p.wins||0}</div>
+  ${nx?`<div class="mini">あと ⭐${nx[0]-p.total} で「${nx[2]}${nx[1]}」ランク</div>`:'<div class="mini">さいこうランク！</div>'}</div>
+ <div class="card"><h2 style="margin-top:0">シールガチャ</h2><div class="mini">⭐${STICKER_COST}で シールが 1まい でるよ（${own.size}/${STICKERS.length}）</div>
+  <button class="btn" data-act="gacha" ${p.stars<STICKER_COST||own.size>=STICKERS.length?'disabled':''}>🎰 ガチャを まわす（⭐${STICKER_COST}）</button>
+  <div class="stk">${STICKERS.map(s=>own.has(s)?`<div>${s}</div>`:`<div class="lock">？</div>`).join('')}</div></div>
+ <button class="btn sub small" data-act="resetstars">${esc(p.name)}の ほしと シールを リセット</button></div>`}
+function gacha(){const p=P(rewardP);const own=new Set(p.stickers||[]);const rest=STICKERS.filter(s=>!own.has(s));
+ if(p.stars<STICKER_COST||!rest.length)return;p.stars-=STICKER_COST;const s=rest[Math.floor(Math.random()*rest.length)];p.stickers=[...own,s];save();beep('ok');render();toast(`<div style="font-size:80px">${s}</div>シール ゲット！`,1800)}
+
+/* --- ルール --- */
+function rulesView(){return `<div class="wrap rules"><h1>あそびかた</h1>
+ <div class="card"><h2 style="margin-top:0">きほんの ルール</h2><ol>
+ <li>せつめいするひと（じゅんばん）が おだいを みる。ほかのひとは みない。</li>
+ <li>おだいの にほんごを <b>えいごだけ</b>で せつめいする。ジェスチャーは つかってOK。</li>
+ <li>🚫NGワード（おだいを そのまま えいごに したことば）は つかっちゃダメ。</li>
+ <li>ほかのひとは はやいもの じゅんで こたえる。こたえは にほんごでOK。えいごで しつもんしてもOK。</li>
+ <li>こたえられるのは ひとり 2かいまで。まちがえたら、ほかのひとが ひとり こたえるまで おやすみ。</li>
+ <li>あたったら、せつめいしたひと ＋1てん、あてたひと ＋1てん。</li>
+ <li>さきに 5てん とったひとの かち！ どうじに 5てんなら、あてたひとの かち。</li></ol></div>
+ <div class="card"><h2 style="margin-top:0">こんなとき は？</h2>
+ <p>🚫 <b>NGワードを いっちゃった</b>：そのカードは すてて、つぎのひとの ばん。</p>
+ <p>🗾 <b>にほんごを いっちゃった</b>：さいしょに 「にほんご！」と いったひとが ＋1てん。つぎのひとの ばん。</p>
+ <p>😵 <b>だれも あてられない</b>：あたらしい カードで もういちど（せつめいするひとは そのまま）。</p>
+ <p>🔢 <b>おだいが むずかしい</b>：カードの ほかの ばんごうに かえてOK。</p></div>
+ <div class="card"><h2 style="margin-top:0">アプリの くふう</h2>
+ <p>・2にんでも あそべます（2にんのときは「おやすみ」なし）。</p>
+ <p>・💡ヒントは せつめいするひとが つかう えいごの おてほん。つかわなくてもOK。</p>
+ <p>・1てん＝⭐1、かったら ⭐${WIN_BONUS}ボーナス。⭐${STICKER_COST}で シールガチャ。</p>
+ <p class="mini">※ もとの カードゲーム「エイゴダーケ」（幻冬舎edu）の きほんルールに あわせています。イベントカードは ありません。</p></div></div>`}
+
+/* --- モーダル --- */
+function closeModal(){modal.innerHTML=''}
+function choose(title,ids,cb){
+ modal.innerHTML=`<div class="modal" data-act="mclose"><div class="sheet"><h3>${title}</h3>${ids.map(id=>{const p=P(id);return `<button class="pick" data-act="mpick" data-id="${id}"><span style="font-size:30px">${p.icon}</span>${esc(p.name)}</button>`}).join('')}<button class="btn sub small" data-act="mclose">もどる</button></div></div>`;
+ modal._cb=cb}
+function editPlayer(id){const p=id?P(id):{name:'',icon:AVATARS[Math.floor(Math.random()*AVATARS.length)]};
+ modal.innerHTML=`<div class="modal" data-act="mclose"><div class="sheet"><h3>${id?'なまえを かえる':'あたらしいひと'}</h3>
+ <input type="text" id="pname" maxlength="10" value="${esc(p.name)}" placeholder="なまえ">
+ <div class="emopick">${AVATARS.map(a=>`<button class="${a===p.icon?'on':''}" data-act="mav" data-a="${a}">${a}</button>`).join('')}</div>
+ <button class="btn" data-act="msave" data-id="${id||''}">けってい</button>
+ ${id&&D.players.length>2?`<button class="btn ng small" data-act="mdel" data-id="${id}">このひとを けす</button>`:''}
+ <button class="btn sub small" data-act="mclose">もどる</button></div></div>`;
+ modal._icon=p.icon}
+
+/* ===== そうさ ===== */
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;
+ const a=b.dataset.act;
+ if(a==='mclose'){if(e.target===b)closeModal();return}
+ const g=D.game,s=D.settings;
+ switch(a){
+ case 'genre':{const i=s.genres.indexOf(b.dataset.id);i>=0?s.genres.splice(i,1):s.genres.push(b.dataset.id);break}
+ case 'gall':s.genres=GENRES.map(x=>x.id);break;
+ case 'gnone':s.genres=[];break;
+ case 'target':s.target=+b.dataset.n;break;
+ case 'hint':s.hint=!s.hint;break;
+ case 'sound':s.sound=!s.sound;break;
+ case 'up':{const i=+b.dataset.i;[D.seat[i-1],D.seat[i]]=[D.seat[i],D.seat[i-1]];break}
+ case 'out':D.seat=D.seat.filter(x=>x!==b.dataset.id);break;
+ case 'in':if(D.seat.length<8)D.seat.push(b.dataset.id);else toast('8にんまでです');break;
+ case 'add':editPlayer(null);return;
+ case 'edit':editPlayer(b.dataset.id);return;
+ case 'mav':modal._icon=b.dataset.a;modal.querySelectorAll('.emopick button').forEach(x=>x.classList.toggle('on',x===b));return;
+ case 'msave':{const name=(document.getElementById('pname').value||'').trim().slice(0,10);if(!name){toast('なまえを いれてね');return}
+  if(b.dataset.id){const p=P(b.dataset.id);p.name=name;p.icon=modal._icon}
+  else{const np={id:uid(),name,icon:modal._icon,stars:0,total:0,stickers:[],wins:0};D.players.push(np);if(D.seat.length<8)D.seat.push(np.id)}
+  closeModal();break}
+ case 'mdel':{const p=P(b.dataset.id);if(!confirm(`${p.name}を けしますか？ ほしと シールも きえます`))return;
+  D.players=D.players.filter(x=>x.id!==p.id);D.seat=D.seat.filter(x=>x!==p.id);closeModal();break}
+ case 'mpick':{const cb=modal._cb;closeModal();cb&&cb(b.dataset.id);return}
+ case 'start':startGame();return;
+ case 'reveal':g.phase='play';break;
+ case 'showhint':g.showHint=true;break;
+ case 'num':g.num=+b.dataset.n;g.showHint=false;break;
+ case 'right':{const id=b.dataset.id,ex=explainer();addPoint(ex,'せつめい');addPoint(id,'せいかい');beep('ok');
+  toast(`⭕ せいかい！<div style="font-size:40px">${curWord().emo}</div><div style="font-size:18px">${esc(curWord().ja)} = ${esc(curWord().ng)}</div>`,1600);
+  if(!checkWin(id)) nextTurn();return}
+ case 'wrong':{const id=b.dataset.id;g.tries[id]=(g.tries[id]||0)+1;
+  if(g.rest&&g.rest!==id) g.rest=null;      // ほかのひとが こたえたので おやすみ おわり
+  if(g.players.length>=3) g.rest=id;          // まちがえたひとは おやすみ（3にん いじょう）
+  {const others=g.players.filter(x=>x!==explainer()&&x!==id&&(g.tries[x]||0)<2);if(!others.length)g.rest=null} // ほかに こたえられるひとが いなければ おやすみ なし
+  beep('ng');break}
+ case 'nobody':if(!confirm('だれも あてられなかった？ あたらしいカードに かえます'))return;
+  {const w=curWord();drawCard();toast(`こたえは<div style="font-size:40px">${w.emo}</div><div style="font-size:18px">${esc(w.ja)} = ${esc(w.ng)}</div>`,1800)}break;
+ case 'ngword':if(!confirm('NGワードを いっちゃった？ つぎのひとの ばんに なります'))return;beep('ng');nextTurn();return;
+ case 'japanese':choose('さいしょに「にほんご！」と いったひと',g.players.filter(id=>id!==explainer()),id=>{addPoint(id,'してき');beep('ok');if(!checkWin(id))nextTurn()});return;
+ case 'quit':if(!confirm('ゲームを やめますか？ ここまでの てんすうは ほしに なりません'))return;D.game=null;break;
+ case 'again':startGame();return;
+ case 'endhome':D.game=null;break;
+ case 'toreward':D.game=null;rewardP=D.seat[0];save();setTab('reward');return;
+ case 'zg':zukanG=b.dataset.id;break;
+ case 'say':speak(GMAP[zukanG].words[+b.dataset.i].ng);return;
+ case 'sayhint':speak(curWord().hints.join(' '));return;
+ case 'sayh':speak(GMAP[zukanG].words[+b.dataset.i].hints.join(' '));return;
+ case 'rp':rewardP=b.dataset.id;break;
+ case 'gacha':gacha();return;
+ case 'resetstars':{const p=P(rewardP);if(!confirm(`${p.name}の ほし・ランク・シールを ぜんぶ 0に しますか？`))return;p.stars=0;p.total=0;p.stickers=[];p.wins=0;break}
+ default:return;
+ }
+ save();render();
+});
+render();
+if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+</script>
+</body>
+</html>
